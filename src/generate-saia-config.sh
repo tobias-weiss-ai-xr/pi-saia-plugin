@@ -165,18 +165,26 @@ categorize() {
 }
 
 # --- Model metadata functions ---
+# Estimated cost per 1k tokens (flat, judgment values — NOT official SAIA pricing).
+# Official (exemplary, binding prices pending): https://docs.ai.gwdg.de/procurement/token-price/index.html
+# ORDER MATTERS: the generic *8b* / *7b* buckets at the bottom would wrongly catch
+# "...-128b", "...-397b" and "...-27b", so list specific ids/sizes above them.
 get_cost_per_1k_tokens() {
     local id="$1"
     case "$id" in
-        *8b*)                     echo "0.003" ;;
-        *7b*|gemma-3-27b*)        echo "0.006" ;;
-        *31b*|*32b*|teuken*)      echo "0.012" ;;
-        *35b-a3b*|*30b*)          echo "0.018" ;;
-        *70b*)                    echo "0.025" ;;
-        *122b*)                   echo "0.038" ;;
-        *235b*|mistral-large*)   echo "0.075" ;;
-        *397b*|*675b*)            echo "0.125" ;;
-        *)                        echo "0.015" ;;
+        *large-4*|*1t-a52b*|*1t*)       echo "0.150" ;;  # Mistral Large 4 (1T MoE, 52B active) — flagship, above the 675B/397B tier. Handles both `mistral-large-4-1t-a52b` and `saia/mistral-large-4-1t-a52b` (must precede the `mistral*` bucket below)
+        *235b*|*mistral*|*123b*|*128b*)  echo "0.075" ;;  # dense 120B+: Mistral Medium 3.5 128B, Devstral 2 123B, Mistral Large, Qwen 3 235B
+        *397b*|*675b*)                  echo "0.125" ;;  # flagship: Qwen 3.5 397B-A17B, Mistral Large 3 675B
+        *122b*|*120b*)                  echo "0.038" ;;  # sparse/MoE ~120B: GPT-OSS 120B, Qwen 3.5 122B-A10B
+        *flash*)                        echo "0.008" ;;  # flash tier: GLM 5.3 Flash, DeepSeek V4 Flash, DeepSeek V4.1 Flash
+        *coder*)                        echo "0.018" ;;  # agentic coder: Qwen 3 Coder Next (30B A3B)
+        *35b-a3b*|*30b*|*glm-5.3*)     echo "0.018" ;;  # Qwen 3.6 35B-A3B, Qwen 3 / Omni 30B-A3B, GLM 5.3 (non-flash; --flash handled above)
+        *27b*|*31b*|*32b*|*teuken*|*gemma-3-27b*|*eurollm*)
+                                        echo "0.012" ;;  # 22B/27B/31B/32B dense tier: EuroLLM 22B, Qwen 3.8 27B, Gemma 4 31B, Teuken
+        *70b*)                          echo "0.025" ;;  # 70B dense: Apertus 70B, SauerkrautLM
+        *8b*)                           echo "0.003" ;;  # small: Llama 3.1 8B
+        *7b*)                           echo "0.006" ;;  # small: 7B
+        *)                              echo "0.015" ;;  # fallback
     esac
 }
 
@@ -184,7 +192,7 @@ get_estimated_latency_ms() {
     local id="$1"
     case "$id" in
         *8b*|*7b|gemma-3*)        echo "fast" ;;
-        *27b*|teuken*|apertus*)   echo "moderate" ;;
+        *27b*|teuken*|eurollm*)   echo "moderate" ;;
         *31b*|*32b*)              echo "moderate" ;;
         *35b-a3b*|*30b*)          echo "moderate" ;;
         qwen3.5-122b*)            echo "slow" ;;
@@ -200,20 +208,19 @@ get_estimated_latency_ms() {
 get_recommended_for() {
     local id="$1"
     case "$id" in
-        *coder*)                 echo "agentic-coding,code-refactor,debug" ;;
-        *vision*|*vl-*|internvl*)  echo "image-analysis,multimodal,diagrams" ;;
-        *thinking*|*r1*|deepseek*) echo "complex-reasoning,math,planning" ;;
-        devstral*)       echo "agentic-coding,tool-use,architecture" ;;
-        medical*)                echo "medical-qa,healthcare,biomedical" ;;
-        teuken*|sauerkraut*)     echo "german-text,research,academic" ;;
-        qwen3.5-397b*)           echo "complex-reasoning,high-quality-writing" ;;
-        qwen3-5-122b*)           echo "balanced-response,fast-reasoning" ;;
-        qwen3-5-35b*)            echo "fast-reasoning,general-purpose" ;;
-        qwen3-5-27b*)            echo "efficient-reasoning,cost-optimization" ;;
-        *8b*)                    echo "quick-edits,summarization,cost-optimization" ;;
-        *70b*|*675b*)            echo "large-context,document-analysis,complex-tasks" ;;
-        *235b*)                  echo "large-batch,context-heavy,multiple-files" ;;
-        *)                       echo "general-purpose,chat,daily-tasks" ;;
+        qwen3-coder-next)          echo "agentic-coding,code-refactor,debug" ;;
+        gemma-4-31b-it|qwen3-omni-30b-a3b-instruct)
+                                   echo "image-analysis,multimodal,diagrams" ;;
+        deepseek-v4-flash-0731|deepseek-v4.1-flash-1017|qwen3.8-27b|glm-5.3)
+                                   echo "complex-reasoning,math,planning" ;;
+        glm-5.3-flash|mistral-large-4-1t-a52b)
+                                   echo "agentic-coding,tool-use,architecture" ;;
+        qwen3.5-397b-a17b)         echo "complex-reasoning,high-quality-writing" ;;
+        qwen3.6-35b-a3b)           echo "fast-reasoning,general-purpose" ;;
+        meta-llama-3.1-8b-instruct) echo "quick-edits,summarization,cost-optimization" ;;
+        mistral-large-4-1t-a52b)   echo "large-context,document-analysis,complex-tasks" ;;
+        eurollm-22b-instruct-2512) echo "multilingual,european-languages,translation" ;;
+        *)                         echo "general-purpose,chat,daily-tasks" ;;
     esac
 }
 
@@ -237,43 +244,30 @@ include_in_profile() {
     esac
 }
 
+# Each profile helper reports inclusion through its exit status (0 = include),
+# because include_in_profile() is consumed as `if include_in_profile ...`.
 include_in_profile_production() {
-    local id="$1"
-    case "$id" in
-        qwen3.5-397b-a17b|qwen3-235b-a22b|mistral-large-3-675b-instruct-2512|devstral-2*)
-            echo "true" ;;
-        deepseek-r1*|*thinking*)
-            echo "true" ;;
-        *coder*|qwen3-vl*|internvl*)
-            echo "true" ;;
-        *)
-            echo "false" ;;
-    esac
+    # Production carries the full catalog (kept in sync with src/saia.ts).
+    return 0
 }
 
 include_in_profile_development() {
     local id="$1"
     case "$id" in
-        qwen3.5-35b-a3b|qwen3.5-27b|qwen3-32b|llama-3.3-70b-instruct|gemma-3-27b*|gemma-4-31b*)
-            echo "true" ;;
-        qwen3-coder*)
-            echo "true" ;;
-        *vl-*|*vision*|internvl*)
-            echo "true" ;;
+        qwen3.6-35b-a3b|qwen3-coder-next|glm-5.3-flash|deepseek-v4-flash-0731|qwen3-30b-a3b-instruct-2507|gemma-4-31b-it|meta-llama-3.1-8b-instruct|qwen3.8-27b|eurollm-22b-instruct-2512)
+            return 0 ;;
         *)
-            echo "false" ;;
+            return 1 ;;
     esac
 }
 
 include_in_profile_budget() {
     local id="$1"
     case "$id" in
-        llama-3.1-8b*|teuken-7b*|qwen3-30b-a3b-instruct*)
-            echo "true" ;;
-        gemma-3-27b*)
-            echo "true" ;;
+        meta-llama-3.1-8b-instruct|deepseek-v4-flash-0731|gemma-4-31b-it)
+            return 0 ;;
         *)
-            echo "false" ;;
+            return 1 ;;
     esac
 }
 
@@ -281,8 +275,8 @@ get_profile_default_model() {
     local profile="$1"
     case "$profile" in
         production)    echo "deepseek-v4-flash-0731" ;;
-        development|dev) echo "qwen3.5-35b-a3b" ;;
-        budget)        echo "llama-3.1-8b-instruct" ;;
+        development|dev) echo "qwen3.6-35b-a3b" ;;
+        budget)        echo "meta-llama-3.1-8b-instruct" ;;
         *)             echo "deepseek-v4-flash-0731" ;;
     esac
 }
@@ -292,9 +286,15 @@ describe() {
     local cat="$2"
     case "$id" in
         qwen3.5-397b-a17b)       echo "Qwen3.5 397B MoE (128k ctx) — Flagship reasoning, best quality" ;;
-        qwen3.5-35b-a3b)         echo "Qwen3.5 35B MoE (128k ctx) — Fast reasoning" ;;
-        qwen3.5-27b)             echo "Qwen3.5 27B Dense (128k ctx) — Efficient reasoning" ;;
-        qwen3.6-35b-a3b)         echo "Qwen3.6 35B MoE — Vision, reasoning, agentic coding" ;;
+        qwen3.6-35b-a3b)         echo "Qwen3.6 35B MoE (262k ctx) — Vision, reasoning, agentic coding" ;;
+        qwen3.8-27b)             echo "Qwen3.8 27B Dense (262k ctx) — Efficient reasoning" ;;
+        glm-5.3-flash)           echo "GLM 5.3 Flash (1M ctx) — Agentic flagship, tool use, vision" ;;
+        deepseek-v4-flash-0731)  echo "DeepSeek V4 Flash (1M ctx) — Reasoning" ;;
+        qwen3-coder-next)        echo "Qwen3 Coder Next (256k ctx) — Code-specialized" ;;
+        mistral-large-4-1t-a52b) echo "Mistral Large 4 (1048576 ctx) — 1T MoE flagship, vision + reasoning" ;;
+        eurollm-22b-instruct-2512) echo "EuroLLM 22B (32k ctx) — Multilingual European model" ;;
+        glm-5.3)                 echo "GLM 5.3 (1M ctx) — Flagship agentic reasoning" ;;
+        deepseek-v4.1-flash-1017) echo "DeepSeek V4.1 Flash (~1M ctx) — Fast multimodal agentic" ;;
         qwen3-235b-a22b)         echo "Qwen3 235B MoE (128k ctx) — Large context, strong generalist" ;;
         qwen3-32b)               echo "Qwen3 32B Dense (128k ctx) — Balanced" ;;
         qwen3-coder-30b-a3b-instruct) echo "Qwen3 Coder 30B — Code-specialized" ;;
@@ -303,14 +303,11 @@ describe() {
         qwen3-30b-a3b-thinking-2507) echo "Qwen3 30B Thinking — Chain-of-thought reasoning" ;;
         qwen3-30b-a3b-instruct-2507) echo "Qwen3 30B Instruct — General purpose" ;;
         mistral-large-3-675b-instruct-2512) echo "Mistral Large 3 675B (128k ctx) — Largest model, strong generalist" ;;
-        openai-gpt-oss-120b)     echo "OpenAI GPT-OSS 120B — Large context model" ;;
-        devstral-2-123b-instruct-2512) echo "Devstral 2 123B — Mistral's agentic coder" ;;
         deepseek-r1-distill-llama-70b) echo "DeepSeek R1 Distill 70B — Reasoning (Llama base)" ;;
         gemma-3-27b-it)          echo "Gemma 3 27B — Google lightweight model" ;;
         gemma-4-31b-it)          echo "Gemma 4 31B — Google latest" ;;
         llama-3.3-70b-instruct)  echo "Llama 3.3 70B — Meta strong generalist" ;;
         llama-3.1-8b-instruct)   echo "Llama 3.1 8B — Meta fast lightweight" ;;
-        apertus-70b-instruct-2509) echo "Apertus 70B — Open-source instruct model" ;;
         internvl3.5-30b-a3b)     echo "InternVL 3.5 30B — Vision-language" ;;
         teuken-7b-instruct-research) echo "Teuken 7B — German research model" ;;
         llama-3.1-sauerkrautlm-70b-instruct) echo "SauerkrautLM 70B — German-enhanced Llama" ;;
@@ -319,10 +316,12 @@ describe() {
     esac
 }
 
+# Capability/limit tables mirror the live catalog (data/saia-models.json) and
+# src/saia.ts. Keep them in sync when the catalog changes.
 can_reason() {
     local id="$1"
     case "$id" in
-        *thinking*|*r1*|deepseek-r1*|qwen3.5-397b-a17b|qwen3.5-35b-a3b|qwen3.5-27b|qwen3.6-35b-a3b|qwen3-235b-a22b|qwen3-30b-a3b-instruct-2507)
+        deepseek-v4-flash-0731|deepseek-v4.1-flash-1017|glm-5.3|glm-5.3-flash|mistral-large-4-1t-a52b|qwen3.5-397b-a17b|qwen3.6-35b-a3b|qwen3.8-27b)
             echo "true" ;;
         *)
             echo "false" ;;
@@ -332,12 +331,18 @@ can_reason() {
 get_context_window() {
     local id="$1"
     case "$id" in
-        qwen3.5-397b-a17b|qwen3.5-35b-a3b|qwen3.5-27b|qwen3.6-35b-a3b|qwen3-235b-a22b|qwen3-32b|mistral-large-3-675b-instruct-2512|llama-3.3-70b-instruct|llama-3.1-8b-instruct|llama-3.1-sauerkrautlm-70b-instruct|meta-llama-3.1-8b-instruct|apertus-70b-instruct-2509|devstral-2-123b-instruct-2512|openai-gpt-oss-120b|deepseek-r1-distill-llama-70b)
+        deepseek-v4-flash-0731|glm-5.3|glm-5.3-flash)
+            echo "1000000" ;;
+        deepseek-v4.1-flash-1017|mistral-large-4-1t-a52b)
+            echo "1048576" ;;
+        qwen3.6-35b-a3b|qwen3.8-27b)
+            echo "262000" ;;
+        meta-llama-3.1-8b-instruct)
             echo "128000" ;;
-        gemma-3-27b-it|gemma-4-31b-it|qwen3-coder-30b-a3b-instruct|qwen3-30b-a3b-instruct-2507|qwen3-30b-a3b-thinking-2507)
-            echo "131072" ;;
-        qwen3-vl-30b-a3b-instruct|internvl3.5-30b-a3b|qwen3-omni-30b-a3b-instruct|teuken-7b-instruct-research)
+        eurollm-22b-instruct-2512)
             echo "32768" ;;
+        qwen3.5-397b-a17b|gemma-4-31b-it|qwen3-30b-a3b-instruct-2507|qwen3-coder-next|qwen3-omni-30b-a3b-instruct)
+            echo "256000" ;;
         *)
             echo "128000" ;;
     esac
@@ -346,7 +351,7 @@ get_context_window() {
 supports_attachment() {
     local id="$1"
     case "$id" in
-        qwen3-vl-30b-a3b-instruct|internvl3.5-30b-a3b|qwen3.6-35b-a3b|qwen3-omni-30b-a3b-instruct)
+        deepseek-v4.1-flash-1017|gemma-4-31b-it|qwen3-omni-30b-a3b-instruct|qwen3.5-397b-a17b|qwen3.6-35b-a3b|qwen3.8-27b|glm-5.3-flash|mistral-large-4-1t-a52b)
             echo "true" ;;
         *)
             echo "false" ;;
@@ -356,17 +361,13 @@ supports_attachment() {
 get_output_window() {
     local id="$1"
     case "$id" in
-        qwen3.5-397b-a17b|qwen3.6-35b-a3b|mistral-large-3-675b-instruct-2512|qwen3-235b-a22b)
+        deepseek-v4-flash-0731|deepseek-v4.1-flash-1017|glm-5.3|glm-5.3-flash|mistral-large-4-1t-a52b|qwen3.5-397b-a17b|qwen3.8-27b)
             echo "32768" ;;
-        qwen3.5-35b-a3b|qwen3.5-27b|devstral-2-123b-instruct-2512|qwen3-32b|qwen3-coder-30b-a3b-instruct|deepseek-r1-distill-llama-70b)
+        qwen3-30b-a3b-instruct-2507|qwen3-coder-next|qwen3.6-35b-a3b)
             echo "16384" ;;
-        qwen3-30b-a3b-instruct-2507|qwen3-30b-a3b-thinking-2507)
-            echo "16384" ;;
-        gemma-3-27b-it|gemma-4-31b-it|llama-3.3-70b-instruct|apertus-70b-instruct-2509|openai-gpt-oss-120b)
+        eurollm-22b-instruct-2512|gemma-4-31b-it)
             echo "8192" ;;
-        internvl3.5-30b-a3b|qwen3-vl-30b-a3b-instruct|qwen3-omni-30b-a3b-instruct)
-            echo "4096" ;;
-        teuken-7b-instruct-research|llama-3.1-sauerkrautlm-70b-instruct|llama-3.1-8b-instruct|meta-llama-3.1-8b-instruct)
+        meta-llama-3.1-8b-instruct|qwen3-omni-30b-a3b-instruct)
             echo "4096" ;;
         *)
             echo "8192" ;;
@@ -468,14 +469,14 @@ done
 
 # Add model group aliases
 ALIASES=(
-    "best-for-coding:qwen3-coder-30b-a3b-instruct"
-    "best-for-reasoning:deepseek-r1-distill-llama-70b"
-    "best-for-vision:internvl3.5-30b-a3b"
+    "best-for-coding:qwen3-coder-next"
+    "best-for-reasoning:qwen3.5-397b-a17b"
+    "best-for-vision:qwen3.8-27b"
     "best-for-agentic:glm-5.3-flash"
     "best-quality:qwen3.5-397b-a17b"
-    "fastest:llama-3.1-8b-instruct"
-    "budget:llama-3.1-8b-instruct"
-    "best-german:llama-3.1-sauerkrautlm-70b-instruct"
+    "fastest:meta-llama-3.1-8b-instruct"
+    "fastest-reasoning:qwen3.8-27b"
+    "budget:deepseek-v4-flash-0731"
 )
 
 for alias_entry in "${ALIASES[@]}"; do

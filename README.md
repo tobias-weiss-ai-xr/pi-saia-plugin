@@ -12,7 +12,6 @@ A [pi package](https://pi.dev/docs/packages) that auto-registers all **16+ SAIA 
 **Other Platforms:**
 - [opencode-saia-plugin](https://github.com/tobias-weiss-ai-xr/opencode-saia-plugin) — SAIA provider for OpenCode
 - [zot-saia-plugin](https://github.com/tobias-weiss-ai-xr/zot-saia-plugin) — SAIA provider for zot CLI
-- [pi-l1-cache](https://github.com/tobias-weiss-ai-xr/pi-l1-cache) — Optional L1 caching extension (recommended with this plugin)
 
 ## 🔄 Auto-Sync Feature
 
@@ -103,19 +102,19 @@ Then reload or restart pi:
 | Model ID | Name | Ctx | Out | Reasoning | Vision | Category |
 |----------|------|-----|-----|-----------|--------|----------|
 | `saia/deepseek-v4-flash-0731` | DeepSeek V4 Flash | 1M | 32K | ✅ | — | reasoning |
-| `saia/deepseek-v4.1-flash-1017` | DeepSeek V4.1 Flash | 1048576 | 16K | ✅ | — | reasoning |
-| `saia/eurollm-22b-instruct-2512` | EuroLLM 22B Instruct | 32768 | 16K | — | — | general |
-| `saia/gemma-4-31b-it` | Gemma 4 31B | 256K | 8K | — | 🖼 | vision |
-| `saia/glm-5.3` | GLM 5.3 | 1M | 16K | ✅ | — | reasoning |
-| `saia/glm-5.3-flash` | GLM 5.3 Flash | 1M | 32K | ✅ | 🖼 | agentic |
+| `saia/deepseek-v4.1-flash-1017` | DeepSeek V4.1 Flash | 1048576 | 32K | ✅ | ✅ | reasoning |
+| `saia/eurollm-22b-instruct-2512` | EuroLLM 22B Instruct | 32768 | 8K | — | — | general |
+| `saia/gemma-4-31b-it` | Gemma 4 31B | 256K | 8K | — | ✅ | vision |
+| `saia/glm-5.3` | GLM 5.3 | 1M | 32K | ✅ | — | agentic |
+| `saia/glm-5.3-flash` | GLM 5.3 Flash | 1M | 32K | ✅ | ✅ | agentic |
 | `saia/meta-llama-3.1-8b-instruct` | Llama 3.1 8B | 128K | 4K | — | — | general |
-| `saia/mistral-large-4-1t-a52b` | Mistral Large 4 1T A52B | 1048576 | 16K | ✅ | 🖼 | reasoning |
-| `saia/qwen3-30b-a3b-instruct-2507` | Qwen3 30B A3B | 256K | 16K | — | — | reasoning |
+| `saia/mistral-large-4-1t-a52b` | Mistral Large 4 1T | 1048576 | 32K | ✅ | ✅ | agentic |
+| `saia/qwen3-30b-a3b-instruct-2507` | Qwen3 30B A3B | 256K | 16K | — | — | general |
 | `saia/qwen3-coder-next` | Qwen3 Coder Next | 256K | 16K | — | — | coder |
-| `saia/qwen3-omni-30b-a3b-instruct` | Qwen3 Omni 30B | 256K | 4K | — | 🖼 | vision |
-| `saia/qwen3.5-397b-a17b` | Qwen3.5 397B A17B | 256K | 32K | ✅ | 🖼 | reasoning |
-| `saia/qwen3.6-35b-a3b` | Qwen3.6 35B A3B | 262K | 16K | ✅ | 🖼 | reasoning |
-| `saia/qwen3.8-27b` | Qwen3.8 27B | 262K | 32K | ✅ | — | reasoning |
+| `saia/qwen3-omni-30b-a3b-instruct` | Qwen3 Omni 30B | 256K | 4K | — | ✅ | vision |
+| `saia/qwen3.5-397b-a17b` | Qwen3.5 397B A17B | 256K | 32K | ✅ | ✅ | reasoning |
+| `saia/qwen3.6-35b-a3b` | Qwen3.6 35B A3B | 262K | 16K | ✅ | ✅ | reasoning |
+| `saia/qwen3.8-27b` | Qwen3.8 27B | 262K | 32K | ✅ | ✅ | reasoning |
 
 Default model: `saia/deepseek-v4-flash-0731` — 1M context, reasoning-capable.
 
@@ -233,21 +232,7 @@ pi-saia-plugin/
 └── src/                  # LEGACY OpenCode-format plugin — not loaded by pi
 ```
 
-## Caching
-
-For optional caching support, install the [`pi-l1-cache`](https://github.com/tobias-weiss-ai-xr/pi-l1-cache) plugin:
-
-```bash
-pi install git:github.com/tobias-weiss-ai-xr/pi-l1-cache@main
-```
-
-Features:
-- ~0.1ms L1 in-memory cache for model responses
-- 50MB RAM limit with automatic LRU eviction
-- CPU-aware auto-disable when system load > 80%
-- Manual management: `/l1-cache`, `/l1-cache stats`, `/l1-cache clear`
-
-
+## Testing
 
 Test locally:
 

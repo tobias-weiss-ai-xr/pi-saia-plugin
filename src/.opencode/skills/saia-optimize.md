@@ -28,8 +28,6 @@ Options:
 - Document Analysis/Long Context
 - General Chat
 - Budget/Quick Tasks
-- German Language Tasks
-- Medical/Healthcare
 
 ### Step 2: Ask about priorities
 "What's most important for this task?"
@@ -55,45 +53,47 @@ fi
 ### Coding/Programming
 | Priority | Model | Cost | Reason |
 |----------|-------|------|--------|
-| Quality | qwen3-coder-30b-a3b-instruct | Moderate | Best code专用模型 |
-| Speed | llama-3.1-8b-instruct | Low | Fast, cheap, good for quick edits |
-| Context | qwen3-235b-a22b | High | Huge 128k context for large files |
-| Tools | glm-5.3-flash | Moderate | Excellent agentic capabilities |
+| Quality | qwen3-coder-next | Moderate | Code-specialized (256k ctx) |
+| Speed | qwen3.6-35b-a3b | Low | Fast reasoning, good for quick edits |
+| Context | glm-5.3-flash | High | 1M context, agentic tool use |
+| Tools | glm-5.3 | High | Flagship agentic reasoning, 1M ctx |
 
-**Recommendation**: `saia/best-for-coding` or `saia/glm-5.3-flash`
+**Recommendation**: `saia/best-for-coding` (qwen3-coder-next) or `saia/glm-5.3-flash`
 
 ### Complex Reasoning
 | Priority | Model | Reason |
 |----------|-------|--------|
-| Quality | qwen3.5-397b-a17b | Flagship reasoning |
-| Speed | qwen3.5-35b-a3b | Fast reasoning |
-| Value | deepseek-r1-distill-llama-70b | Best reasoning per dollar |
+| Quality | qwen3.5-397b-a17b | Flagship reasoning (256k ctx) |
+| Speed | qwen3.6-35b-a3b | Fast reasoning (262k ctx) |
+| Value | deepseek-v4-flash-0731 | 1M ctx reasoning at low cost |
 
 **Recommendation**: `saia/best-for-reasoning` or `saia/qwen3.5-397b-a17b`
 
 ### Image/Video Analysis
 | Model | Capabilities | Cost |
 |-------|--------------|------|
-| internvl3.5-30b-a3b | Vision-language, diagrams | Moderate |
-| qwen3-vl-30b-a3b-instruct | Vision-Language | Moderate |
-| qwen3.6-35b-a3b | Vision, reasoning, coding | High |
+| gemma-4-31b-it | Text+image (256k ctx) | Low |
+| qwen3-omni-30b-a3b-instruct | Text+image+audio (256k ctx) | Low |
+| qwen3.6-35b-a3b | Text+image, reasoning (262k ctx) | High |
+| mistral-large-4-1t-a52b | Text+image, reasoning (1M ctx) | High |
+| deepseek-v4.1-flash-1017 | Text+image, reasoning (~1M ctx) | Low |
 
-**Recommendation**: `saia/best-for-vision`
+**Recommendation**: `saia/best-for-vision` (qwen3.8-27b)
 
 ### Document Analysis
 | Priority | Model | Context | Reason |
 |----------|-------|---------|--------|
-| Quality | qwen3.5-397b-a17b | 128k | Best understanding |
-| Context | mistral-large-3-675b | 128k | Largest model |
-| Speed | qwen3.5-35b-a3b | 128k | Fast with huge context |
+| Quality | qwen3.5-397b-a17b | 256k | Best understanding |
+| Context | glm-5.3-flash | 1M | Largest context window |
+| Speed | deepseek-v4-flash-0731 | 1M | 1M ctx with fast reasoning |
 
-**Recommendation**: Any 128k context model
+**Recommendation**: `saia/glm-5.3-flash` or another 1M-context model
 
 ### Budget Tasks
-| Model | Cost/1k | Use Case |
-|-------|---------|----------|
-| llama-3.1-8b-instruct | $0.003 | Quick edits, simple tasks |
-| teuken-7b | $0.006 | German text, light tasks |
+| Model | Use Case |
+|-------|----------|
+| meta-llama-3.1-8b-instruct | Quick edits, simple tasks (128k ctx) |
+| gemma-4-31b-it | Vision + general chat (256k ctx) |
 
 **Recommendation**: `saia/budget` or `saia/fastest`
 

@@ -101,12 +101,15 @@ test("US3: context windows match the collected facts for every base model", () =
   }
 })
 
-test("US3: token limits for notable models match the GWDG docs", () => {
+test("US3: token limits for notable models match the GWDG docs (or curated facts)", () => {
   assert.equal(realById.get("glm-5.3-flash").contextWindow, 1_000_000)
   assert.equal(realById.get("deepseek-v4-flash-0731").contextWindow, 1_000_000)
   assert.equal(realById.get("qwen3.6-35b-a3b").contextWindow, 262_000)
   assert.equal(realById.get("meta-llama-3.1-8b-instruct").contextWindow, 128_000)
-  assert.equal(realById.get("qwen3-omni-30b-a3b-instruct").contextWindow, 256_000)
+  // docs-lag models with curated context windows (scripts/context-models.json)
+  assert.equal(realById.get("mistral-large-4-1t-a52b").contextWindow, 1_048_576)
+  assert.equal(realById.get("deepseek-v4.1-flash-1017").contextWindow, 1_048_576)
+  assert.equal(realById.get("eurollm-22b-instruct-2512").contextWindow, 32_768)
 })
 
 test("US2: every alias resolves to a real model and inherits its capabilities", () => {

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-03T03:36:46.009Z",
+  "generated_at": "2026-11-13T12:23:53.497Z",
   "sources": {
     "live_api": "https://chat-ai.academiccloud.de/v1/models",
     "docs": "https://docs.hpc.gwdg.de/services/ai-services/chat-ai/models/index.html",
@@ -34,7 +34,8 @@
         "status": "ready",
         "demand": 0,
         "input": [
-          "text"
+          "text",
+          "image"
         ],
         "output": [
           "text",
@@ -80,7 +81,7 @@
         "created": 1793031766,
         "name": "GLM 5.3",
         "status": "ready",
-        "demand": 0,
+        "demand": 3,
         "input": [
           "text"
         ],
@@ -129,7 +130,7 @@
         "created": 1793371638,
         "name": "Mistral Large 4 1T A52B",
         "status": "ready",
-        "demand": 0,
+        "demand": 3,
         "input": [
           "text",
           "image"
@@ -193,7 +194,7 @@
         "created": 1776865347,
         "name": "Qwen 3.5 397B A17B",
         "status": "ready",
-        "demand": 0,
+        "demand": 3,
         "input": [
           "text",
           "image"
@@ -295,7 +296,8 @@
       "name": "DeepSeek V4.1 Flash 1017",
       "status": "ready",
       "input": [
-        "text"
+        "text",
+        "image"
       ],
       "output": [
         "text",
@@ -346,9 +348,7 @@
       },
       "reasoning": {
         "supported": false,
-        "sources": [
-          "https://huggingface.co/utter-project/EuroLLM-22B-Instruct-2512"
-        ]
+        "note": "dense multilingual model, text-only output, no reasoning switch"
       }
     },
     {
@@ -515,11 +515,13 @@
             "medium",
             "high"
           ],
-          "default": "high"
+          "default": "high",
+          "note": "no none/minimal/max on Large 4 — Mistral-specific ladder"
         },
         "sources": [
-          "https://docs.mistral.ai/models/mistral-large-4",
-          "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B"
+          "https://docs.mistral.ai/inference/conversations/reasoning",
+          "https://docs.mistral.ai/models/mistral-large",
+          "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B-NVFP4"
         ]
       }
     },

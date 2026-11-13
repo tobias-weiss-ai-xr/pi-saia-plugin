@@ -15,6 +15,7 @@
 //        refresh never references a non-existent model.
 
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import test from "node:test"
 import {
   ALIASES,
@@ -30,22 +31,10 @@ import {
 } from "../../src/saia.ts"
 import { SAIA_ALIASES } from "../../extensions/index.ts"
 
-const REAL_MODEL_IDS = [
-  "apertus-70b-instruct-2509",
-  "deepseek-v4-flash-0731",
-  "devstral-2-123b-instruct-2512",
-  "gemma-4-31b-it",
-  "glm-5.3-flash",
-  "meta-llama-3.1-8b-instruct",
-  "mistral-medium-3.5-128b",
-  "openai-gpt-oss-120b",
-  "qwen3-30b-a3b-instruct-2507",
-  "qwen3-coder-next",
-  "qwen3-omni-30b-a3b-instruct",
-  "qwen3.5-397b-a17b",
-  "qwen3.6-35b-a3b",
-  "qwen3.8-27b",
-]
+// Ground truth is data/saia-models.json (collector output) — the legacy tables
+// must track the live catalog, never a hardcoded snapshot.
+const facts = JSON.parse(readFileSync(new URL("../../data/saia-models.json", import.meta.url), "utf8"))
+const REAL_MODEL_IDS = facts.models.map((model) => model.id)
 
 const VALID_CATEGORIES = new Set([
   "reasoning",
@@ -63,10 +52,11 @@ test("US5: categorizeModel returns a valid category for every known model", () =
     assert.ok(VALID_CATEGORIES.has(category), `${id} categorized as unknown '${category}'`)
   }
   assert.equal(categorizeModel("meta-llama-3.1-8b-instruct"), "general")
-  assert.equal(categorizeModel("devstral-2-123b-instruct-2512"), "agentic")
+  assert.equal(categorizeModel("glm-5.3"), "agentic")
   assert.equal(categorizeModel("qwen3-coder-next"), "coder")
   assert.equal(categorizeModel("qwen3-omni-30b-a3b-instruct"), "vision")
   assert.equal(categorizeModel("qwen3-30b-a3b-instruct-2507"), "general")
+  assert.equal(categorizeModel("mistral-large-4-1t-a52b"), "agentic")
 })
 
 test("US6: capability flags are consistent with categorization", () => {
@@ -79,7 +69,7 @@ test("US6: capability flags are consistent with categorization", () => {
   assert.equal(canReason("glm-5.3-flash"), true)
   assert.equal(categorizeModel("glm-5.3-flash"), "agentic")
   // Non-reasoning models must not be flagged.
-  for (const id of ["meta-llama-3.1-8b-instruct", "qwen3-coder-next", "devstral-2-123b-instruct-2512", "gemma-4-31b-it"]) {
+  for (const id of ["meta-llama-3.1-8b-instruct", "qwen3-coder-next", "eurollm-22b-instruct-2512", "gemma-4-31b-it"]) {
     assert.equal(canReason(id), false, `${id} must not be a reasoning model`)
   }
   // Vision/attachment flags for representative models.
@@ -92,7 +82,7 @@ test("US6: capability flags are consistent with categorization", () => {
   ]) {
     assert.equal(supportsAttachment(id), true, `${id} should support attachment`)
   }
-  for (const id of ["meta-llama-3.1-8b-instruct", "deepseek-v4-flash-0731", "qwen3-coder-next", "openai-gpt-oss-120b"]) {
+  for (const id of ["meta-llama-3.1-8b-instruct", "deepseek-v4-flash-0731", "qwen3-coder-next", "qwen3-30b-a3b-instruct-2507"]) {
     assert.equal(supportsAttachment(id), false, `${id} should not support attachment`)
   }
 })
@@ -149,10 +139,22 @@ test("US8: the legacy alias map is the one the extension ships", () => {
 test("token limit helpers return documented buckets (per data/saia-models.json)", () => {
   assert.equal(getContextWindow("glm-5.3-flash"), 1_000_000)
   assert.equal(getContextWindow("qwen3.6-35b-a3b"), 262_000)
-  assert.equal(getContextWindow("apertus-70b-instruct-2509"), 65_000)
+  // docs-lag models with curated context windows (scripts/context-facts.json)
+  assert.equal(getContextWindow("mistral-large-4-1t-a52b"), 1_048_576)
+  assert.equal(getContextWindow("deepseek-v4.1-flash-1017"), 1_048_576)
+  assert.equal(getContextWindow("eurollm-22b-instruct-2512"), 32_000)
   // unknown models get a conservative 128k, never a guess
   assert.equal(getContextWindow("brand-new-model"), 128_000)
   assert.equal(getOutputWindow("qwen3.5-397b-a17b"), 32768)
   assert.equal(getOutputWindow("qwen3-coder-next"), 16384)
   assert.equal(getOutputWindow("gemma-4-31b-it"), 8192)
+})
+
+test("every live model resolves through the legacy helpers", () => {
+  for (const id of REAL_MODEL_IDS) {
+    assert.ok(getContextWindow(id) > 0, `${id}: no context window`)
+    assert.ok(getOutputWindow(id) > 0, `${id}: no output window`)
+    assert.ok(VALID_CATEGORIES.has(categorizeModel(id)), `${id}: bad category`)
+    assert.ok(typeof getModelDescription(id) === "string" && getModelDescription(id).length > 0, `${id}: no description`)
+  }
 })

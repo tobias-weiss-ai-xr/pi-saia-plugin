@@ -67,14 +67,14 @@ usage() {
 # ---------------------------------------------------------------------------
 
 MAX_TOKENS=(
-    "apertus-70b-instruct-2509|8192"
     "deepseek-v4-flash-0731|32768"
-    "devstral-2-123b-instruct-2512|16384"
+    "deepseek-v4.1-flash-1017|32768"
+    "eurollm-22b-instruct-2512|8192"
     "gemma-4-31b-it|8192"
+    "glm-5.3|32768"
     "glm-5.3-flash|32768"
     "meta-llama-3.1-8b-instruct|4096"
-    "mistral-medium-3.5-128b|8192"
-    "openai-gpt-oss-120b|8192"
+    "mistral-large-4-1t-a52b|32768"
     "qwen3-30b-a3b-instruct-2507|16384"
     "qwen3-coder-next|16384"
     "qwen3-omni-30b-a3b-instruct|4096"
@@ -113,12 +113,12 @@ max_tokens_for() {
 # Categorize model based on ID
 categorize() {
     case "$1" in
-        *thinking*|*r1*|qwen3.5-*|qwen3.6-35b-a3b|qwen3.8-27b) echo "reasoning" ;;
-        *coder*)                                              echo "coder" ;;
-        *omni*|*vl-*|*vision*|internvl*)                      echo "vision" ;;
-        devstral*|mistral-medium*|glm-5.3-flash)              echo "agentic" ;;
-        *120b|*128b|*235b|*675b)                              echo "large-context" ;;
-        *)                                                    echo "general" ;;
+        *thinking*|*r1*|deepseek-v4*|qwen3.5-*|qwen3.6-35b-a3b|qwen3.8-27b) echo "reasoning" ;;
+        *coder*)                                                            echo "coder" ;;
+        *omni*|*vl-*|*vision*|gemma-*|internvl*)                            echo "vision" ;;
+        glm-5.3*|mistral-large-4*)                                          echo "agentic" ;;
+        *1t*|*120b|*128b|*235b|*675b)                                       echo "large-context" ;;
+        *)                                                                  echo "general" ;;
     esac
 }
 

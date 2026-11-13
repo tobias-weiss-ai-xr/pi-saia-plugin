@@ -13,7 +13,7 @@
  * curated scripts/reasoning-models.json); output limits, thinking-level maps,
  * categories and the alias table are the generator's "taste" tables.
  *
- * Last sync: 2026-11-03 04:36:46
+ * Last sync: 2026-11-13 13:28:26
  */
 
 import type { ExtensionAPI, ProviderModelConfig } from "@earendil-works/pi-coding-agent";
@@ -54,17 +54,17 @@ export function resolveBaseUrl(env: Record<string, string | undefined> = process
 
 export const SAIA_MODELS: ProviderModelConfig[] = [
 
-  // ── General ──────────────────────────────────────────
+  // ── Reasoning ──────────────────────────────────────────
   {
     id: "deepseek-v4.1-flash-1017",
     name: "DeepSeek V4.1 Flash 1017 (SAIA)",
     reasoning: true,
     thinkingLevelMap: {"minimal":"low","low":"low","medium":"high","high":"high","xhigh":"max","max":"max"},
     compat: { supportsDeveloperRole: false },
-    input: ["text"],
+    input: ["text", "image"],
     cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
     contextWindow: 1048576,
-    maxTokens: 16384,
+    maxTokens: 32768,
   },
   {
     id: "deepseek-v4-flash-0731",
@@ -77,6 +77,8 @@ export const SAIA_MODELS: ProviderModelConfig[] = [
     contextWindow: 1000000,
     maxTokens: 32768,
   },
+
+  // ── General ──────────────────────────────────────────
   {
     id: "eurollm-22b-instruct-2512",
     name: "EuroLLM 22B Instruct 2512 (SAIA)",
@@ -85,8 +87,10 @@ export const SAIA_MODELS: ProviderModelConfig[] = [
     input: ["text"],
     cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
     contextWindow: 32768,
-    maxTokens: 16384,
+    maxTokens: 8192,
   },
+
+  // ── Vision ──────────────────────────────────────────
   {
     id: "gemma-4-31b-it",
     name: "Gemma 4 31B Instruct (SAIA)",
@@ -97,6 +101,8 @@ export const SAIA_MODELS: ProviderModelConfig[] = [
     contextWindow: 256000,
     maxTokens: 8192,
   },
+
+  // ── Agentic ──────────────────────────────────────────
   {
     id: "glm-5.3",
     name: "GLM 5.3 (SAIA)",
@@ -106,10 +112,8 @@ export const SAIA_MODELS: ProviderModelConfig[] = [
     input: ["text"],
     cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
     contextWindow: 1000000,
-    maxTokens: 16384,
+    maxTokens: 32768,
   },
-
-  // ── Agentic ──────────────────────────────────────────
   {
     id: "glm-5.3-flash",
     name: "GLM 5.3 Flash (SAIA)",
@@ -133,6 +137,8 @@ export const SAIA_MODELS: ProviderModelConfig[] = [
     contextWindow: 128000,
     maxTokens: 4096,
   },
+
+  // ── Agentic ──────────────────────────────────────────
   {
     id: "mistral-large-4-1t-a52b",
     name: "Mistral Large 4 1T A52B (SAIA)",
@@ -142,6 +148,18 @@ export const SAIA_MODELS: ProviderModelConfig[] = [
     input: ["text", "image"],
     cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
     contextWindow: 1048576,
+    maxTokens: 32768,
+  },
+
+  // ── General ──────────────────────────────────────────
+  {
+    id: "qwen3-30b-a3b-instruct-2507",
+    name: "Qwen 3 30B A3B Instruct 2507 (SAIA)",
+    reasoning: false,
+    compat: { supportsDeveloperRole: false },
+    input: ["text"],
+    cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+    contextWindow: 256000,
     maxTokens: 16384,
   },
 
@@ -175,18 +193,6 @@ export const SAIA_MODELS: ProviderModelConfig[] = [
     cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
     contextWindow: 262000,
     maxTokens: 32768,
-  },
-
-  // ── General ──────────────────────────────────────────
-  {
-    id: "qwen3-30b-a3b-instruct-2507",
-    name: "Qwen 3 30B A3B Instruct 2507 (SAIA)",
-    reasoning: false,
-    compat: { supportsDeveloperRole: false },
-    input: ["text"],
-    cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
-    contextWindow: 256000,
-    maxTokens: 16384,
   },
 
   // ── Coder ──────────────────────────────────────────

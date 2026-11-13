@@ -1,20 +1,12 @@
 // pi SAIA Plugin (LEGACY / FROZEN — not loaded by pi >= 0.84)
-//
-// This module targets the retired OpenCode config layout
-// (~/.config/pi/pi.json + provider.<id>.npm = @ai-sdk/openai-compatible),
-// which a modern pi never reads. The supported provider registration lives in
-// ../extensions/index.ts.
-//
-// It is kept because its helpers are unit-tested, and every capability/limit
-// below is derived from the shared catalog (../extensions/index.ts) rather
-// than from a second, divergent copy of the model list. See KNOWN_ISSUES.md.
+// Drop this file into ~/.config/pi/plugins/saia.ts
+// and add "saia" to your pi config plugins array
 
 import path from "node:path"
 import os from "node:os"
 import fs from "node:fs/promises"
 
 import * as memory from "./saia-memory.js"
-import { SAIA_ALIASES, SAIA_MODELS } from "../extensions/index.ts"
 
 // Configuration paths
 const CONFIG = path.join(os.homedir(), ".config", "pi", "pi.json")
@@ -59,16 +51,17 @@ const CATEGORY_GENERAL = "general"
 // ---------------------------------------------------------------------------
 
 export function categorizeModel(modelId: string): string {
-  // reasoning set mirrors data/saia-models.json (collector output)
+  // Category is taste and mirrors scripts/sync-saia-models.sh categorize();
+  // capability flags below come from data/saia-models.json (collector output).
   const REASONING = [
-    "deepseek-v4-flash-0731", "openai-gpt-oss-120b",
+    "deepseek-v4-flash-0731", "deepseek-v4.1-flash-1017",
     "qwen3.5-397b-a17b", "qwen3.6-35b-a3b", "qwen3.8-27b",
   ]
   const AGENTIC = [
-    "devstral-2-123b-instruct-2512", "mistral-medium-3.5-128b", "glm-5.3-flash",
+    "glm-5.3", "glm-5.3-flash", "mistral-large-4-1t-a52b",
   ]
   const CODER = ["qwen3-coder-next"]
-  const LARGE_CONTEXT = ["openai-gpt-oss-120b"]
+  const LARGE_CONTEXT = ["mistral-large-4-1t-a52b"]
   const VISION = ["gemma-4-31b-it", "qwen3-omni-30b-a3b-instruct"]
 
   if (REASONING.includes(modelId)) return CATEGORY_REASONING
@@ -85,15 +78,17 @@ export function categorizeModel(modelId: string): string {
 
 export function canReason(modelId: string): boolean {
   return [
-    "deepseek-v4-flash-0731", "glm-5.3-flash", "openai-gpt-oss-120b",
+    "deepseek-v4-flash-0731", "deepseek-v4.1-flash-1017",
+    "glm-5.3", "glm-5.3-flash", "mistral-large-4-1t-a52b",
     "qwen3.5-397b-a17b", "qwen3.6-35b-a3b", "qwen3.8-27b",
   ].includes(modelId)
 }
 
 export function supportsAttachment(modelId: string): boolean {
   return [
-    "gemma-4-31b-it", "glm-5.3-flash", "qwen3.5-397b-a17b",
-    "qwen3.6-35b-a3b", "qwen3-omni-30b-a3b-instruct",
+    "deepseek-v4.1-flash-1017", "gemma-4-31b-it", "glm-5.3-flash",
+    "mistral-large-4-1t-a52b", "qwen3-omni-30b-a3b-instruct",
+    "qwen3.5-397b-a17b", "qwen3.6-35b-a3b", "qwen3.8-27b",
   ].includes(modelId)
 }
 
@@ -101,17 +96,18 @@ export function supportsAttachment(modelId: string): boolean {
 // Token limits (from live API / documentation)
 // ---------------------------------------------------------------------------
 
-// Context windows mirror data/saia-models.json (GWDG docs values);
+// Context windows mirror data/saia-models.json (GWDG docs values, curated
+// fallbacks from scripts/context-models.json for docs-lag models);
 // 128k is the conservative default for models not yet synced.
 const CONTEXT_WINDOWS: Record<string, number> = {
-  "apertus-70b-instruct-2509": 65_000,
   "deepseek-v4-flash-0731": 1_000_000,
-  "devstral-2-123b-instruct-2512": 256_000,
+  "deepseek-v4.1-flash-1017": 1_048_576,
+  "eurollm-22b-instruct-2512": 32_000,
   "gemma-4-31b-it": 256_000,
+  "glm-5.3": 1_000_000,
   "glm-5.3-flash": 1_000_000,
   "meta-llama-3.1-8b-instruct": 128_000,
-  "mistral-medium-3.5-128b": 256_000,
-  "openai-gpt-oss-120b": 128_000,
+  "mistral-large-4-1t-a52b": 1_048_576,
   "qwen3-30b-a3b-instruct-2507": 256_000,
   "qwen3-coder-next": 256_000,
   "qwen3-omni-30b-a3b-instruct": 256_000,
@@ -125,15 +121,24 @@ export function getContextWindow(modelId: string): number {
 }
 
 export function getOutputWindow(modelId: string): number {
-  const LARGE = ["deepseek-v4-flash-0731", "glm-5.3-flash", "qwen3.5-397b-a17b"]
-  const MEDIUM = [
-    "apertus-70b-instruct-2509", "devstral-2-123b-instruct-2512",
-    "qwen3-30b-a3b-instruct-2507", "qwen3.6-35b-a3b", "qwen3.8-27b",
-    "qwen3-coder-next", "qwen3-omni-30b-a3b-instruct",
-  ]
-  if (LARGE.includes(modelId)) return 32_768
-  if (MEDIUM.includes(modelId)) return 16_384
-  return 8_192
+  // mirrors MAX_TOKENS in scripts/sync-saia-models.sh
+  const OUTPUT_WINDOWS: Record<string, number> = {
+    "deepseek-v4-flash-0731": 32_768,
+    "deepseek-v4.1-flash-1017": 32_768,
+    "eurollm-22b-instruct-2512": 8_192,
+    "gemma-4-31b-it": 8_192,
+    "glm-5.3": 32_768,
+    "glm-5.3-flash": 32_768,
+    "meta-llama-3.1-8b-instruct": 4_096,
+    "mistral-large-4-1t-a52b": 32_768,
+    "qwen3-30b-a3b-instruct-2507": 16_384,
+    "qwen3-coder-next": 16_384,
+    "qwen3-omni-30b-a3b-instruct": 4_096,
+    "qwen3.5-397b-a17b": 32_768,
+    "qwen3.6-35b-a3b": 16_384,
+    "qwen3.8-27b": 32_768,
+  }
+  return OUTPUT_WINDOWS[modelId] ?? 8_192
 }
 
 // ---------------------------------------------------------------------------
@@ -145,16 +150,16 @@ export function getModelDescription(modelId: string): string {
     "qwen3.5-397b-a17b": "Qwen3.5 397B MoE — Flagship reasoning, best quality",
 
     "qwen3-30b-a3b-instruct-2507": "Qwen3 30B Instruct — General reasoning",
-    "devstral-2-123b-instruct-2512": "DevStral 2 123B — Mistral's agentic coder",
-    "mistral-medium-3.5-128b": "Mistral Medium 3.5 128B — Strong generalist",
+    "deepseek-v4.1-flash-1017": "DeepSeek V4.1 Flash — Fast multimodal agentic model",
+    "eurollm-22b-instruct-2512": "EuroLLM 22B — Multilingual European model",
+    "glm-5.3": "GLM 5.3 — Flagship agentic reasoning",
     "qwen3.6-35b-a3b": "Qwen3.6 35B MoE — Agentic coding with vision",
     "qwen3-coder-next": "Qwen3 Coder Next — Code-specialized",
-    "openai-gpt-oss-120b": "GPT-OSS 120B — Large context model",
+    "mistral-large-4-1t-a52b": "Mistral Large 4 — 1T MoE flagship, vision + reasoning",
 
     "qwen3-omni-30b-a3b-instruct": "Qwen3 Omni 30B — Multimodal (text+image+audio)",
     "deepseek-v4-flash-0731": "DeepSeek V4 Flash — Fast, lightweight",
     "gemma-4-31b-it": "Gemma 4 31B — Google latest",
-    "apertus-70b-instruct-2509": "Apertus 70B — Open-source instruct",
     "meta-llama-3.1-8b-instruct": "Llama 3.1 8B — Fast, lightweight",
     "glm-5.3-flash": "GLM 5.3 Flash — Fast agentic flagship, vision",
     "qwen3.8-27b": "Qwen3.8 27B — Efficient reasoning",
@@ -185,11 +190,16 @@ export function getModelMetadata(modelId: string): Record<string, any> {
 // Aliases (updated to use current API models only)
 // ---------------------------------------------------------------------------
 
-// Re-exported from the generated provider so the two copies cannot drift. They
-// had already diverged on three of eight aliases (best-for-agentic,
-// best-for-vision, budget), which meant a user reading the legacy OpenCode
-// surface was told a different model than pi actually sends.
-export const ALIASES: Record<string, string> = SAIA_ALIASES
+export const ALIASES: Record<string, string> = {
+  "best-for-coding": "qwen3-coder-next",
+  "best-for-reasoning": "qwen3.5-397b-a17b",
+  "best-for-agentic": "glm-5.3-flash",
+  "best-quality": "qwen3.5-397b-a17b",
+  "best-for-vision": "qwen3.8-27b",
+  "fastest": "meta-llama-3.1-8b-instruct",
+  "fastest-reasoning": "qwen3.8-27b",
+  "budget": "deepseek-v4-flash-0731",
+}
 
 // ---------------------------------------------------------------------------
 // Profile defaults (updated to use current API models only)
@@ -212,7 +222,7 @@ export function getProfileDefaultModel(profile: string): string {
 export function includeInProfile(modelId: string, profile: string): boolean {
   switch (profile) {
     case "production":
-      // All 16 models
+      // All models in the catalog
       return true
     case "development":
     case "dev":
@@ -220,7 +230,8 @@ export function includeInProfile(modelId: string, profile: string): boolean {
       return [
         "qwen3.6-35b-a3b", "qwen3-coder-next", "glm-5.3-flash",
         "deepseek-v4-flash-0731", "qwen3-30b-a3b-instruct-2507",
-        "gemma-4-31b-it", "meta-llama-3.1-8b-instruct", "apertus-70b-instruct-2509",
+        "gemma-4-31b-it", "meta-llama-3.1-8b-instruct", "qwen3.8-27b",
+        "eurollm-22b-instruct-2512",
       ].includes(modelId)
     case "budget":
       return [
