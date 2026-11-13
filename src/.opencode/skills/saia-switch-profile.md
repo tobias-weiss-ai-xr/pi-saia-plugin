@@ -16,9 +16,9 @@ You are the SAIA profile switcher skill. Your job is to help users switch betwee
 
 | Profile | Models | Use Case | Default |
 |---------|----------|----------|---------|
-| **production** | all models | Critical work, best quality | deepseek-v4-flash-0731 |
-| **development** | ~7-8 balanced | Active development, faster | qwen3.5-35b |
-| **budget** | ~4 cheapest | Cost optimization | llama-3.1-8b |
+| **production** | all 14 models | Critical work, best quality | deepseek-v4-flash-0731 |
+| **development** | 9 balanced | Active development, faster | qwen3.6-35b-a3b |
+| **budget** | 3 cheapest | Cost optimization | meta-llama-3.1-8b-instruct |
 
 ## Instructions
 

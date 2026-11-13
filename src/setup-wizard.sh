@@ -158,8 +158,8 @@ run_wizard() {
     print_header "Step 2/4: Profile Selection"
     echo ""
     echo "  1) Production  — Highest quality (deepseek-v4-flash-0731, qwen3.5-397b-a17b)"
-    echo "  2) Development — Balanced (qwen3.5-35b, coder models, gemma-4)"
-    echo "  3) Budget      — Cheapest/fastest (llama-3.1-8b, gemma-3)"
+    echo "  2) Development — Balanced (qwen3.6-35b-a3b, qwen3-coder-next, gemma-4-31b-it)"
+    echo "  3) Budget      — Cheapest/fastest (meta-llama-3.1-8b-instruct, gemma-4-31b-it)"
     echo ""
 
     print_prompt "Select profile (1/2/3)"

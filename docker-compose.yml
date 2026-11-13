@@ -1,10 +1,7 @@
 version: '3.8'
 
 # SAIA Plugin Docker Compose Configuration
-# Use this for development, testing, and CI/CD environments.
-#
-# pi >= 0.84 keeps its state in ~/.pi/agent (settings.json, auth.json), NOT in
-# the retired ~/.config/pi layout, so that is what gets mounted/persisted.
+# Use this for development, testing, and CI/CD environments
 
 services:
   # Production-ready SAIA plugin container
@@ -90,7 +87,7 @@ services:
                           {'id': 'qwen3.6-35b-a3b'},
                           {'id': 'glm-5.3-flash'},
                           {'id': 'qwen3-coder-next'},
-                          {'id': 'qwen3.8-27b'}
+                          {'id': 'qwen3-omni-30b-a3b-instruct'}
                       ]
                   }
                   self.send_response(200)

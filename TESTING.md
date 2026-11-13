@@ -62,8 +62,9 @@ The unit suite lives in `test/unit/`:
 - **Given** the documented reasoning and multimodal model sets
 - **When** the catalog is validated
 - **Then** the `reasoning` flag set and the `image`-input set exactly match the
-  documentation, and notable token limits (e.g. `qwen3.8-2.4t-a95b` 256K/64K,
-  `medgemma-27b-it` 32K/4K) are correct.
+  documentation, and notable token limits (e.g. `glm-5.3-flash` and
+  `deepseek-v4-flash-0731` at 1M, `deepseek-v4.1-flash-1017` at 1048576,
+  `eurollm-22b-instruct-2512` at 32768) are correct.
 - **Test:** `catalog.test.mjs` → "reasoning flags match the documented
   reasoning models", "vision (image) models are exactly the documented
   multimodal set", "token limits for notable models match the docs".
@@ -124,11 +125,11 @@ The unit suite lives in `test/unit/`:
 ### US9 — Recommended model defaults sensibly
 - **Given** no stored preference
 - **When** `getRecommendedModel(available)` is called
-- **Then** it returns `glm-4.7` when available, otherwise the first available
-  model, otherwise `unknown`.
-- **Test:** `memory.test.mjs` → "recommends glm-4.7 when available…",
-  "falls back to the first available model…", "returns 'unknown' when no
-  models are available".
+- **Then** it returns `deepseek-v4-flash-0731` when available, otherwise the
+  first available model, otherwise `unknown`.
+- **Test:** `memory.test.mjs` → "recommends deepseek-v4-flash-0731 when
+  available…", "falls back to the first available model…", "returns 'unknown'
+  when no models are available".
 
 ### US10 — Cache and change-detection talk to the SAIA API (integration)
 - **Given** `SAIA_RUN_INTEGRATION=1` and a valid `SAIA_API_KEY`
