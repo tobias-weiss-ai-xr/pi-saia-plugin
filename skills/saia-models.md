@@ -1,4 +1,5 @@
 ---
+name: saia-models
 description: SAIA (Academic Cloud Hessen) models available via this plugin.
 ---
 
