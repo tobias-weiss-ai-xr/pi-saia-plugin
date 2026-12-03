@@ -83,6 +83,9 @@ pi install /path/to/pi-saia-plugin
 
 # Or via the bundled script
 ./install.sh
+
+# Windows PowerShell
+.\install.ps1
 ```
 
 Either way pi records the package in `~/.pi/agent/settings.json` — nothing is
