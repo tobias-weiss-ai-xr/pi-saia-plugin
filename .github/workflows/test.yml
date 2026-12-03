@@ -73,9 +73,12 @@ jobs:
           done
 
       - name: Validate JSON schema
+        # ajv-cli dispatches on the file extension — pi.json.example would be
+        # require()d as JavaScript ("Unexpected token ':'"), so validate a
+        # .json-suffixed copy.
         run: |
-          npm install -g ajv-cli
-          ajv validate -s schema/pi.schema.json -d pi.json.example
+          cp pi.json.example pi.example.json
+          npx --yes ajv-cli@3 validate -s schema/pi.schema.json -d pi.example.json
 
       - name: Check file permissions
         run: |
