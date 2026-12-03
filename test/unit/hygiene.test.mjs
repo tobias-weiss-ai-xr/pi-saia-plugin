@@ -12,7 +12,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { execFileSync } from "node:child_process"
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 
 // Git Bash's bash only parses POSIX-style paths; a `fileURLToPath` result like
@@ -83,4 +83,23 @@ test("US-H4: metadata buckets anchor size globs and rank 128B ids correctly", ()
   assert.equal(bucket("get_estimated_latency_ms", "meta-llama-3.1-8b-instruct"), "fast", "8B ids keep fast latency")
   assert.notEqual(bucket("get_recommended_for", "acme-128b-instruct"), "quick-edits,summarization,cost-optimization", "128B ids must not get the 8B use-case recommendation")
   assert.equal(bucket("get_cost_per_1k_tokens", "qwen3.5-397b-a17b"), "0.125", "flagship 397B bucket")
+})
+
+test("US-H5: package.json files-manifest lists only paths that exist", () => {
+  // `pi install` / npm pack ship exactly this list — a stale entry breaks
+  // installs the same way opencode's dangling bin entries did.
+  const pkg = JSON.parse(readFileSync(fileURLToPath(new URL("../../package.json", import.meta.url)), "utf8"))
+  assert.ok(Array.isArray(pkg.files) && pkg.files.length >= 5, "files manifest suspiciously small")
+  const repoRoot = new URL("../../", import.meta.url)
+  for (const entry of pkg.files) {
+    const stat = existsSync(new URL(entry, repoRoot))
+    assert.ok(stat, `files entry "${entry}" does not exist in the repo`)
+  }
+  // and the pi plugin surface that package.json declares must be real
+  for (const surface of pkg.pi?.extensions ?? []) {
+    assert.ok(existsSync(new URL(surface, repoRoot)), `pi.extensions "${surface}" does not exist`)
+  }
+  for (const surface of pkg.pi?.skills ?? []) {
+    assert.ok(existsSync(new URL(surface, repoRoot)), `pi.skills "${surface}" does not exist`)
+  }
 })
