@@ -9,8 +9,7 @@
 //        the SAIA API correctly (integration, opt-in).
 
 import assert from "node:assert/strict"
-import { mkdtemp, rm } from "node:fs/promises"
-import { tmpdir } from "node:os"
+import { rm } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
 import test from "node:test"
@@ -21,44 +20,54 @@ const SAIA_CACHE_FILE = path.join(os.homedir(), ".cache", "saia", "models.json")
 const SAIA_MODELS_LIST_FILE = path.join(os.homedir(), ".cache", "saia", "pi-models-list.json")
 
 test("US9: recommends deepseek-v4-flash-0731 when available and no preference is set", async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "saia-rec-"))
-  const cwd = process.cwd()
-  try {
-    process.chdir(dir) // no .pi/saia/context.json -> empty context
-    assert.equal(await getRecommendedModel(["qwen3-coder-next", "deepseek-v4-flash-0731"]), "deepseek-v4-flash-0731")
-  } finally {
-    process.chdir(cwd)
-  }
+  assert.equal(
+    await getRecommendedModel(["qwen3-coder-next", "deepseek-v4-flash-0731"], {
+      getPreferences: async () => ({}),
+      getContext: async () => ({}),
+    }),
+    "deepseek-v4-flash-0731",
+  )
 })
 
 test("US9: falls back to the first available model when deepseek-v4-flash-0731 is absent", async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "saia-rec-"))
-  const cwd = process.cwd()
-  try {
-    process.chdir(dir)
-    assert.equal(await getRecommendedModel(["qwen3-coder-next", "glm-5.3-flash"]), "qwen3-coder-next")
-  } finally {
-    process.chdir(cwd)
-  }
+  assert.equal(
+    await getRecommendedModel(["qwen3-coder-next", "glm-5.3-flash"], {
+      getPreferences: async () => ({}),
+      getContext: async () => ({}),
+    }),
+    "qwen3-coder-next",
+  )
 })
 
 test("US9: returns 'unknown' when no models are available", async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "saia-rec-"))
-  const cwd = process.cwd()
-  try {
-    process.chdir(dir)
-    assert.equal(await getRecommendedModel([]), "unknown")
-  } finally {
-    process.chdir(cwd)
-  }
+  assert.equal(
+    await getRecommendedModel([], { getPreferences: async () => ({}), getContext: async () => ({}) }),
+    "unknown",
+  )
+})
+
+test("US9: favoriteModel and context.preferredModel override the default", async () => {
+  assert.equal(
+    await getRecommendedModel(["deepseek-v4-flash-0731", "glm-5.3"], {
+      getPreferences: async () => ({ favoriteModel: "glm-5.3" }),
+      getContext: async () => ({}),
+    }),
+    "glm-5.3",
+  )
+  assert.equal(
+    await getRecommendedModel(["deepseek-v4-flash-0731", "qwen3-coder-next"], {
+      getPreferences: async () => ({}),
+      getContext: async () => ({ preferredModel: "qwen3-coder-next" }),
+    }),
+    "qwen3-coder-next",
+  )
 })
 
 // --- Opt-in integration tests: touch the real SAIA API / local cache ----------
 // Enabled with: SAIA_RUN_INTEGRATION=1 SAIA_API_KEY=... npm test
 // They self-clean the cache files they create.
 
-test("US10: fetchWithCache invokes the fetcher and returns fresh data", async function () {
-  if (!RUN_INTEGRATION) this.skip()
+test("US10: fetchWithCache invokes the fetcher and returns fresh data", { skip: !RUN_INTEGRATION }, async () => {
   let calls = 0
   const result = await fetchWithCache(async () => {
     calls += 1
@@ -69,8 +78,7 @@ test("US10: fetchWithCache invokes the fetcher and returns fresh data", async fu
   assert.deepEqual(result.data, { hello: "world" })
 })
 
-test("US10: checkForNewModels talks to the SAIA API without throwing", async function () {
-  if (!RUN_INTEGRATION) this.skip()
+test("US10: checkForNewModels talks to the SAIA API without throwing", { skip: !RUN_INTEGRATION }, async () => {
   const diff = await checkForNewModels()
   assert.ok(Array.isArray(diff.added))
   assert.ok(Array.isArray(diff.removed))
