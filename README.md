@@ -1,6 +1,10 @@
 # pi-saia-plugin
 
-> ⚠️ **Note:** Active development takes place on [GitHub](https://github.com/tobias-weiss-ai-xr/pi-saia-plugin). Any other hosted copies (Codeberg, GitLab, etc.) are **legacy mirrors** — synced periodically but not actively maintained there.
+> **Repositories:**
+> - **Primary:** [GitHub](https://github.com/tobias-weiss-ai-xr/pi-saia-plugin) (active development)
+> - **Mirror:** [Codeberg](https://codeberg.org/tobias-weiss-ai-xr/pi-saia-plugin) (automatic sync)
+
+> SAIA (Academic Cloud Hessen) provider for the [pi coding agent](https://pi.dev)
 
 > SAIA (Academic Cloud Hessen) provider for the [pi coding agent](https://pi.dev)
 
