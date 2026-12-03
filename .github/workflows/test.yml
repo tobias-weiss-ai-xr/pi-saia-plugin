@@ -50,6 +50,9 @@ jobs:
       - name: Unit + hermetic wire tests (Node test runner)
         run: npm test
 
+      - name: Catalog drift check (live SAIA /models vs shipped catalogue + facts staleness)
+        run: bash scripts/check-model-drift.sh
+
       - name: Smoke tests (structure, package manifest, skill frontmatter)
         run: bash test/test.sh
 
