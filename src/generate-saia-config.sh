@@ -90,7 +90,6 @@ configure_profile "$SAIA_PROFILE"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
 NC='\033[0m'
 
 print_info() { echo -e "${GREEN}[INFO]${NC} $1"; }
@@ -153,7 +152,7 @@ EOF
 categorize() {
     local id="$1"
     case "$id" in
-        *thinking*|*r1*|deepseek-r1*)        echo "reasoning" ;;
+        *thinking*|*r1*)                    echo "reasoning" ;;
         *coder*)                            echo "coder" ;;
         *vl-*|*vision*|internvl*)           echo "vision" ;;
         medgemma*)                          echo "medical" ;;
@@ -179,7 +178,7 @@ get_cost_per_1k_tokens() {
         *flash*)                        echo "0.008" ;;  # flash tier: GLM 5.3 Flash, DeepSeek V4 Flash, DeepSeek V4.1 Flash
         *coder*)                        echo "0.018" ;;  # agentic coder: Qwen 3 Coder Next (30B A3B)
         *35b-a3b*|*30b*|*glm-5.3*)     echo "0.018" ;;  # Qwen 3.6 35B-A3B, Qwen 3 / Omni 30B-A3B, GLM 5.3 (non-flash; --flash handled above)
-        *27b*|*31b*|*32b*|*teuken*|*gemma-3-27b*|*eurollm*)
+        *27b*|*31b*|*32b*|*teuken*|*eurollm*)
                                         echo "0.012" ;;  # 22B/27B/31B/32B dense tier: EuroLLM 22B, Qwen 3.8 27B, Gemma 4 31B, Teuken
         *70b*)                          echo "0.025" ;;  # 70B dense: Apertus 70B, SauerkrautLM
         *-8b*)                          echo "0.003" ;;  # small: Llama 3.1 8B
@@ -218,7 +217,6 @@ get_recommended_for() {
         qwen3.5-397b-a17b)         echo "complex-reasoning,high-quality-writing" ;;
         qwen3.6-35b-a3b)           echo "fast-reasoning,general-purpose" ;;
         meta-llama-3.1-8b-instruct) echo "quick-edits,summarization,cost-optimization" ;;
-        mistral-large-4-1t-a52b)   echo "large-context,document-analysis,complex-tasks" ;;
         eurollm-22b-instruct-2512) echo "multilingual,european-languages,translation" ;;
         *)                         echo "general-purpose,chat,daily-tasks" ;;
     esac
@@ -512,7 +510,11 @@ print_info "last_updated: $LAST_UPDATED"
 
 if [[ "$USE_PROXY" == "true" ]]; then
     # sed -i with portable backup extension (empty on GNU, required on macOS)
-sed_i() { sed -i.bak "$@" && rm -f "${@: -1}.bak"; }
+sed_i() {
+    local -a args=("$@")
+    local last="${args[-1]}"
+    sed -i.bak "${args[@]}" && rm -f "$last.bak"
+}
 sed_i "s|https://chat-ai.academiccloud.de/v1|${LITELLM_PROXY_URL}|g" "$MASTER_CONFIG"
     print_info "Configured to use LiteLLM proxy: $LITELLM_PROXY_URL"
 fi

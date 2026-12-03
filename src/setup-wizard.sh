@@ -93,9 +93,11 @@ write_to_shell_rc() {
         sed -i.bak "s|export SAIA_API_KEY=.*|$export_line|" "$shell_rc"
         print_success "Updated existing SAIA_API_KEY in $shell_rc"
     else
-        echo "" >> "$shell_rc"
-        echo "# SAIA API key for pi coding agent" >> "$shell_rc"
-        echo "$export_line" >> "$shell_rc"
+        {
+            echo ""
+            echo "# SAIA API key for pi coding agent"
+            echo "$export_line"
+        } >> "$shell_rc"
         print_success "Added SAIA_API_KEY to $shell_rc"
     fi
 }
@@ -107,9 +109,12 @@ run_wizard() {
     print_header "╚══════════════════════════════════════════════╝"
     echo ""
 
-    local platform=$(detect_platform)
-    local shell=$(detect_shell)
-    local config_dir=$(detect_config_dir)
+    local platform
+    platform=$(detect_platform)
+    local shell
+    shell=$(detect_shell)
+    local config_dir
+    config_dir=$(detect_config_dir)
 
     print_info "Detected platform: $platform"
     print_info "Detected shell: $shell"

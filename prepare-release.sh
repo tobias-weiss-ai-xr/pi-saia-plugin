@@ -74,6 +74,7 @@ validate_package() {
         return
     fi
 
+    # shellcheck disable=SC2016  # $-literals are for node, not the shell
     node -e '
         const pkg = require("./package.json");
         const fail = [];
@@ -168,12 +169,12 @@ validate_pack() {
     local required="extensions/index.ts data/saia-models.json skills/saia-models.md scripts/sync-saia-models.sh"
     local f
     for f in $required; do
-        if ! printf '%s\n' "$listing" | grep -qx "$f"; then
+        if ! grep -qx "$f" <<< "$listing"; then
             print_error "npm tarball would not include $f"
         fi
     done
 
-    if printf '%s\n' "$listing" | grep -q '^src/'; then
+    if grep -q '^src/' <<< "$listing"; then
         print_error "npm tarball would include the dead legacy src/ tree"
     fi
 

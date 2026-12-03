@@ -52,6 +52,8 @@ jobs:
 
       - name: Catalog drift check (live SAIA /models vs shipped catalogue + facts staleness)
         run: bash scripts/check-model-drift.sh
+        env:
+          SAIA_API_KEY: ${{ secrets.SAIA_API_KEY }}
 
       - name: Smoke tests (structure, package manifest, skill frontmatter)
         run: bash test/test.sh

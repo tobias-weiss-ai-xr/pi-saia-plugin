@@ -86,18 +86,19 @@ validate_with_jq() {
 
     if ! jq -e '.model' "$config_file" > /dev/null 2>&1; then
         errors+=("Missing required field: model")
-    elif ! jq -r '.model' "$config_file" | grep -q '^saia/'; then
+    elif ! grep -q '^saia/' < <(jq -r '.model' "$config_file"); then
         errors+=("Invalid model format: must start with 'saia/'")
     fi
 
     if ! jq -e '.provider.saia.options.apiKey' "$config_file" > /dev/null 2>&1; then
         errors+=("Missing required field: provider.saia.options.apiKey")
-    elif ! jq -r '.provider.saia.options.apiKey' "$config_file" | grep -q 'SAIA_API_KEY'; then
+    elif ! grep -q 'SAIA_API_KEY' < <(jq -r '.provider.saia.options.apiKey' "$config_file"); then
         errors+=("Invalid apiKey format: must reference SAIA_API_KEY env variable")
     fi
 
     # Check at least one model exists
-    local model_count=$(jq -r '.provider.saia.models | length' "$config_file" 2>/dev/null || echo "0")
+    local model_count
+    model_count=$(jq -r '.provider.saia.models | length' "$config_file" 2>/dev/null || echo "0")
     if [[ "$model_count" -eq 0 ]]; then
         errors+=("No models configured in provider.saia.models")
     fi

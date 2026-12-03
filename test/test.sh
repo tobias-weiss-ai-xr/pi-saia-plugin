@@ -252,10 +252,14 @@ test_package_json() {
         pass "package.json exists"
         
         if command -v jq &> /dev/null; then
-            local name=$(jq -r '.name' package.json)
-            local version=$(jq -r '.version' package.json)
-            local main=$(jq -r '.main' package.json)
-            local type=$(jq -r '.type' package.json)
+            local name
+    name=$(jq -r '.name' package.json)
+            local version
+    version=$(jq -r '.version' package.json)
+            local main
+    main=$(jq -r '.main' package.json)
+            local type
+    type=$(jq -r '.type' package.json)
             
             if [ "$name" = "pi-saia-plugin" ]; then
                 pass "package.json name is correct: $name"
@@ -275,8 +279,10 @@ test_package_json() {
                 fail "package.json main incorrect: $main"
             fi
 
-            local pi_extensions=$(jq -r '.pi.extensions[0] // ""' package.json)
-            local pi_skills=$(jq -r '.pi.skills[0] // ""' package.json)
+            local pi_extensions
+    pi_extensions=$(jq -r '.pi.extensions[0] // ""' package.json)
+            local pi_skills
+    pi_skills=$(jq -r '.pi.skills[0] // ""' package.json)
             if [ "$pi_extensions" = "./extensions" ] && [ "$pi_skills" = "./skills" ]; then
                 pass "package.json pi manifests point at ./extensions and ./skills"
             else
@@ -353,13 +359,13 @@ test_documentation() {
         fail "README.md missing Usage section"
     fi
     
-    if [ -f "FAQ.md" ] && [ $(wc -l < FAQ.md) -gt 50 ]; then
+    if [ -f "FAQ.md" ] && [ "$(wc -l < FAQ.md)" -gt 50 ]; then
         pass "FAQ.md is comprehensive"
     else
         skip "FAQ.md check"
     fi
     
-    if [ -f "ARCHITECTURE.md" ] && [ $(wc -l < ARCHITECTURE.md) -gt 100 ]; then
+    if [ -f "ARCHITECTURE.md" ] && [ "$(wc -l < ARCHITECTURE.md)" -gt 100 ]; then
         pass "ARCHITECTURE.md is comprehensive"
     else
         skip "ARCHITECTURE.md check"
@@ -454,7 +460,7 @@ test_skill_frontmatter() {
         return
     fi
 
-    if head -1 "$skill" | grep -qx -- "---"; then
+    if grep -qx -- "---" < <(head -1 "$skill"); then
         pass "Skill has YAML frontmatter"
     else
         fail "Skill is missing YAML frontmatter"
@@ -666,12 +672,12 @@ test_package_manifest() {
 
     local files
     files="$(jq -r '.files[]? // empty' package.json)"
-    if printf '%s\n' "$files" | grep -qx 'extensions'; then
+    if grep -qx 'extensions' <<< "$files"; then
         pass "package.json files[] ships the extensions directory"
     else
         fail "package.json files[] must include \"extensions\""
     fi
-    if printf '%s\n' "$files" | grep -qx 'skills'; then
+    if grep -qx 'skills' <<< "$files"; then
         pass "package.json files[] ships the skills directory"
     else
         fail "package.json files[] must include \"skills\""
@@ -680,7 +686,7 @@ test_package_manifest() {
     # Every path referenced by the pi manifest must be covered by files[].
     local entry missing=0
     for entry in $(jq -r '.pi.extensions[]?, .pi.skills[]?' package.json | sed 's|^\./||'); do
-        if ! printf '%s\n' "$files" | grep -qx "$entry"; then
+        if ! grep -qx "$entry" <<< "$files"; then
             fail "pi manifest path '$entry' is not covered by package.json files[]"
             missing=1
         fi
@@ -693,13 +699,13 @@ test_package_manifest() {
         if [ -z "$packed" ]; then
             skip "npm pack --dry-run listing (npm unavailable or failed)"
         else
-            if printf '%s\n' "$packed" | grep -qx 'extensions/index.ts' \
-                && printf '%s\n' "$packed" | grep -qx 'skills/saia-models.md'; then
+            if grep -qx 'extensions/index.ts' <<< "$packed" \
+                && grep -qx 'skills/saia-models.md' <<< "$packed"; then
                 pass "npm pack ships extensions/index.ts and skills/saia-models.md"
             else
                 fail "npm pack would not ship the pi entry points"
             fi
-            if printf '%s\n' "$packed" | grep -q '^src/'; then
+            if grep -q '^src/' <<< "$packed"; then
                 fail "npm pack still ships the dead legacy src/ tree"
             else
                 pass "npm pack excludes the legacy src/ tree"
@@ -780,7 +786,7 @@ console.log(r.skills.map((s) => s.name).join(','));
 
     if [ -z "$names" ]; then
         skip "pi skill-loader check (loader returned nothing)"
-    elif printf '%s' "$names" | grep -q 'saia-models'; then
+    elif grep -q 'saia-models' <<< "$names"; then
         pass "pi's skill loader registers 'saia-models' (got: $names)"
     else
         fail "pi's skill loader did not register 'saia-models' (got: ${names:-none})"
@@ -1059,8 +1065,8 @@ test_portability() {
     local file
     for file in .githooks/pre-push test/test.sh install.sh prepare-release.sh; do
         [ -f "$file" ] || continue
-        if grep -vE '^[[:space:]]*#' "$file" | grep -qE '(^|[^a-zA-Z_])jq ' \
-            && ! grep -vE '^[[:space:]]*#' "$file" | grep -q 'command -v jq'; then
+        if grep -qE '(^|[^a-zA-Z_])jq ' < <(grep -vE '^[[:space:]]*#' "$file") \
+            && ! grep -q 'command -v jq' < <(grep -vE '^[[:space:]]*#' "$file"); then
             offenders="$offenders $file"
         fi
     done

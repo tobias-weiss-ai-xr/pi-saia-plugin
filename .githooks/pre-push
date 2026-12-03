@@ -47,7 +47,7 @@ echo_info "Current branch: $CURRENT_BRANCH"
 # TypeScript check
 echo_info "Running TypeScript type check..."
 cd "$PROJECT_DIR"
-if npx tsc --noEmit --skipLibCheck 2>&1 | grep -q "error TS"; then
+if grep -q "error TS" < <(npx tsc --noEmit --skipLibCheck 2>&1); then
     echo_error "TypeScript type check failed"
     echo "Please fix the TypeScript errors before pushing."
     exit 1
@@ -100,7 +100,7 @@ if $DOCKER_AVAILABLE && { $ON_MAIN_BRANCH || [ "$IN_CI" = true ]; }; then
     echo_info "Building Docker image for verification..."
     
     # Only fail on build errors, not on cache issues
-    if docker build -t saia-plugin-prepush-test . 2>&1 | grep -qi "error"; then
+    if grep -qi "error" < <(docker build -t saia-plugin-prepush-test . 2>&1); then
         echo_warning "Docker build completed with warnings"
     else
         echo_success "Docker build verification passed"
