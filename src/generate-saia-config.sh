@@ -182,8 +182,8 @@ get_cost_per_1k_tokens() {
         *27b*|*31b*|*32b*|*teuken*|*gemma-3-27b*|*eurollm*)
                                         echo "0.012" ;;  # 22B/27B/31B/32B dense tier: EuroLLM 22B, Qwen 3.8 27B, Gemma 4 31B, Teuken
         *70b*)                          echo "0.025" ;;  # 70B dense: Apertus 70B, SauerkrautLM
-        *8b*)                           echo "0.003" ;;  # small: Llama 3.1 8B
-        *7b*)                           echo "0.006" ;;  # small: 7B
+        *-8b*)                          echo "0.003" ;;  # small: Llama 3.1 8B
+        *-7b*)                          echo "0.006" ;;  # small: 7B
         *)                              echo "0.015" ;;  # fallback
     esac
 }
@@ -191,7 +191,7 @@ get_cost_per_1k_tokens() {
 get_estimated_latency_ms() {
     local id="$1"
     case "$id" in
-        *8b*|*7b|gemma-3*)        echo "fast" ;;
+        *-8b*|*-7b|gemma-3*)      echo "fast" ;;
         *27b*|teuken*|eurollm*)   echo "moderate" ;;
         *31b*|*32b*)              echo "moderate" ;;
         *35b-a3b*|*30b*)          echo "moderate" ;;
